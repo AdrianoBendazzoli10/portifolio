@@ -1,53 +1,20 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { avatar, github, linkedin, milestones, projects, skills } from './data'
-import type { Project } from './data'
+import { avatar, github, linkedin, milestones, skills } from './data'
+import { Icon } from './Icon'
+import { ProjectShowcase } from './ProjectShowcase'
 import './styles.css'
 
-type IconName = 'left' | 'right' | 'sun' | 'moon' | 'github' | 'linkedin' | 'arrow' | 'menu' | 'close' | 'code' | 'mail' | 'book' | 'check'
-function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
-  const paths: Record<IconName, ReactNode> = {
-    left: <path d="m15 18-6-6 6-6"/>, right: <path d="m9 18 6-6-6-6"/>,
-    sun: <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></>,
-    moon: <path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/>,
-    github: <><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.7M15 22v-3.3a2.9 2.9 0 0 0-.8-2.2c2.7-.3 5.6-1.3 5.6-6A4.7 4.7 0 0 0 18.5 7a4.4 4.4 0 0 0-.1-3.3S17.4 3.4 15 5a12.4 12.4 0 0 0-6 0C6.6 3.4 5.6 3.7 5.6 3.7A4.4 4.4 0 0 0 5.5 7a4.7 4.7 0 0 0-1.3 3.3c0 4.6 2.9 5.6 5.6 6a2.9 2.9 0 0 0-.8 2.2V22"/></>,
-    linkedin: <><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 10v7m0-10v.1M11 17v-7m0 3a3 3 0 0 1 6 0v4"/></>,
-    arrow: <path d="M5 12h14m-6-6 6 6-6 6"/>, menu: <path d="M4 6h16M4 12h16M4 18h16"/>, close: <path d="m6 6 12 12M18 6 6 18"/>,
-    code: <path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-16-4 20"/>,
-    mail: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></>,
-    book: <><path d="M12 6v15M3 4h4a5 5 0 0 1 5 5 5 5 0 0 1 5-5h4v14h-4a5 5 0 0 0-5 3 5 5 0 0 0-5-3H3Z"/></>,
-    check: <path d="m5 12 4 4L19 6"/>,
-  }
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
-}
-function ProjectVisual({ project }: { project: Project }) {
-  if (project.image) return <div className="project-visual photo" style={{ backgroundImage: 'linear-gradient(90deg, #10162288, transparent), url('+project.image+')' }}><span>ALTO PADRÃO</span></div>
-  if (project.kind === 'valid') return <div className="project-visual valid"><div className="document"><div className="document-lines"><i/><i/><i/><i/></div><span className="scan"><Icon name="check" size={17}/></span></div><strong>VALID<span>Análise documental</span></strong></div>
-  if (project.kind === 'books') return <div className="project-visual books"><div className="mini-code"><span>GET <b>/livros</b></span><span>POST <b>/livros</b></span><span>PUT <b>/livros/id</b></span></div><Icon name="book" size={43}/></div>
-  return <div className="project-visual sofa"><div className="sofa-word">Vapt<span>Sofá Clean</span></div><div className="sofa-symbol"><i/><i/><i/></div></div>
-}
-function ProjectCard({ project, featured }: { project: Project; featured: boolean }) {
-  return <article className={'project-card'+(featured?' featured':'')}>
-    <ProjectVisual project={project}/>
-    <div className="project-info">
-      <h3>{project.title}</h3><p>{project.description}</p>
-      <div className="tags">{project.tags.map(tag=><span key={tag}>{tag}</span>)}</div>
-      <div className="project-links"><a href={github+'/'+project.repo} target="_blank" rel="noreferrer" aria-label={'Código de '+project.title}><Icon name="github" size={16}/> Código</a>{project.live && <a href={project.live} target="_blank" rel="noreferrer">Visitar <Icon name="arrow" size={14}/></a>}</div>
-    </div>
-  </article>
-}
 function SectionHeading({children, id}: {children: ReactNode; id?: string}) {
   return <div className="section-heading"><h2 id={id}>{children}</h2><span/></div>
 }
 function App() {
   const [theme, setTheme] = useState<'dark'|'light'>(()=>localStorage.getItem('portfolio-theme')==='light'?'light':'dark')
   const [menu, setMenu] = useState(false)
-  const [active, setActive] = useState(1)
   const [milestone, setMilestone] = useState(2)
   const [photoFailed, setPhotoFailed] = useState(false)
   useEffect(()=>{document.documentElement.dataset.theme=theme;localStorage.setItem('portfolio-theme',theme);document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='dark'?'#0b1421':'#f2f6fc')},[theme])
-  const move = (delta:number) => setActive(prev=>(prev+delta+projects.length)%projects.length)
   const nav = [['Início','inicio'],['Sobre mim','sobre'],['Projetos','projetos'],['Trajetória','trajetoria'],['Contato','contato']]
   return <>
     <header className="header"><div className="nav-inner">
@@ -66,16 +33,7 @@ function App() {
         </div>
         <svg className="hero-wave" viewBox="0 0 480 170" fill="none" aria-hidden="true"><path d="M0 165C78 132 133 48 188 64S167 125 249 93 376 14 480 1" stroke="currentColor" strokeWidth="1.7"/></svg>
       </section>
-      <section id="projetos" className="projects section" aria-labelledby="projects-title">
-        <div className="projects-heading"><SectionHeading id="projects-title">Projetos</SectionHeading><div className="arrow-group"><button className="icon-button" onClick={()=>move(-1)} aria-label="Projeto anterior"><Icon name="left" size={17}/></button><button className="icon-button" onClick={()=>move(1)} aria-label="Próximo projeto"><Icon name="right" size={17}/></button></div></div>
-        <div className="carousel" aria-roledescription="carrossel" aria-label="Projetos desenvolvidos" onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}}}>
-          <button className="side-arrow icon-button" onClick={()=>move(-1)} aria-label="Projeto anterior"><Icon name="left"/></button>
-          <div className="project-track">{[-1,0,1].map(offset=>{const i=(active+offset+projects.length)%projects.length;return <div className={'slide '+(offset===0?'active':'neighbor')} key={offset}><ProjectCard project={projects[i]} featured={offset===0}/></div>})}</div>
-          <button className="side-arrow icon-button" onClick={()=>move(1)} aria-label="Próximo projeto"><Icon name="right"/></button>
-        </div>
-        <div className="indicators" aria-label="Selecionar projeto">{projects.map((p,i)=><button key={p.title} className={i===active?'dot current':'dot'} aria-label={'Mostrar '+p.title} aria-current={i===active?'true':undefined} onClick={()=>setActive(i)}/>)}</div>
-        <span className="sr-only" aria-live="polite">{projects[active].title}</span>
-      </section>
+      <ProjectShowcase/>
       <section id="trajetoria" className="section journey" aria-labelledby="journey-title">
         <SectionHeading id="journey-title">Minha trajetória</SectionHeading>
         <div className="timeline">

@@ -6,3 +6,101 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;scroll-behavior:auto!important;transition:none!important}}
 
 .project-visual.photo:before{content:"";position:absolute;inset:9px;border:1px solid #c9a77644;border-radius:3px;pointer-events:none}.photo>span{z-index:1;color:#f7dfb1;letter-spacing:4px}
+
+/* Carousel: the track travels by a full card, then resets to its equivalent
+   circular position without a second transition. */
+.project-window{flex:1;min-width:0;overflow:hidden;padding-block:9px 14px;touch-action:pan-y}
+.project-window .project-track{
+  --gap:20px;--card-width:calc((100% - 2 * var(--gap))/3);--step:calc((100% + var(--gap))/3);--start:2;
+  display:flex;width:100%;gap:var(--gap);align-items:stretch;
+  transform:translateX(calc(-1 * var(--step) * (var(--start) + var(--shift))));transition:none;
+}
+.project-window .project-track.moving{transition:transform 430ms cubic-bezier(.22,.78,.25,1)}
+.project-window .slide,.project-window .slide.neighbor{display:flex;flex:0 0 var(--card-width);min-width:0;animation:none}
+.project-window .project-card{position:relative;isolation:isolate;display:flex;flex-direction:column;width:100%;height:auto;transition:transform 300ms cubic-bezier(.2,.75,.3,1),border-color 250ms,background 250ms,box-shadow 250ms}
+.project-window .project-card.featured{transform:scale(1.025)}
+.project-window .project-card:hover,.project-window .project-card:focus-within{border-color:var(--accent);box-shadow:0 9px 24px var(--shadow)}
+.project-window .project-card:hover{transform:translateY(-3px)}
+.project-window .project-card.featured:hover{transform:translateY(-3px) scale(1.025)}
+.project-window .project-card:has(.project-open:active){transform:scale(.975)}
+.project-window .project-info{display:flex;flex:1;flex-direction:column}
+.project-window .project-info .tags{margin-top:auto;padding-top:13px}
+.project-window .project-links{min-height:31px;position:relative;padding-right:69px;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:auto}
+.project-window .project-links a{position:relative;z-index:3}
+.project-open{position:absolute;inset:0;z-index:2;background:transparent;border-radius:9px;color:var(--muted);padding:0;text-align:right}
+.project-open:focus-visible{outline-offset:-4px}
+.project-open span{position:absolute;bottom:14px;right:13px;display:flex;align-items:center;gap:4px;font-size:11px;font-weight:650;line-height:1.4;transition:color .2s,transform .2s}
+.project-open:hover span,.project-open:focus-visible span{color:var(--accent);transform:translateX(2px)}
+.carousel [aria-disabled=true],.arrow-group [aria-disabled=true]{cursor:default}
+.carousel [aria-disabled=true]:hover,.arrow-group [aria-disabled=true]:hover{color:var(--muted)}
+.project-window+.side-arrow{flex-shrink:0}
+.indicators{margin-top:9px}
+
+/* Project detail overlay */
+.project-dialog{position:fixed;inset:0;margin:auto;padding:0;border:1px solid var(--border);border-radius:17px;width:min(80vw,1140px);height:80vh;height:80dvh;max-width:none;max-height:none;background:var(--panel);color:var(--text);box-shadow:0 28px 100px #0008;overflow:hidden}
+.project-dialog::backdrop{background:rgba(4,9,18,.72);backdrop-filter:blur(6px);animation:dialog-backdrop-in 230ms ease both}
+.project-dialog[open]{animation:dialog-in 270ms cubic-bezier(.2,.75,.25,1) both}
+.project-dialog.closing{animation:dialog-out 185ms ease both}
+.project-dialog.closing::backdrop{animation:dialog-backdrop-out 185ms ease both}
+.dialog-shell{height:100%;display:flex;flex-direction:column;min-height:0}
+.dialog-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:21px 28px;background:var(--panel);border-bottom:1px solid var(--border);flex-shrink:0}
+.dialog-header h2{font-size:clamp(22px,3vw,34px);line-height:1.18;letter-spacing:-.7px}
+.dialog-category{color:var(--accent);font-size:11px;font-weight:650;letter-spacing:.5px;margin-bottom:5px}
+.dialog-close{width:40px;height:40px;flex-shrink:0}
+.dialog-content{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:24px 28px 30px;scrollbar-color:var(--line) var(--panel)}
+.dialog-video-section{border:1px solid var(--border);border-radius:11px;overflow:hidden;background:#08111e;margin:0 0 27px}
+.demo-video,.video-placeholder{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:44vh;background:#08111e;object-fit:contain}
+.video-placeholder{position:relative;display:grid;place-items:center;color:#eff6ff;overflow:hidden}
+.video-placeholder>.project-visual{position:absolute;inset:0;height:100%;width:100%;filter:blur(6px);opacity:.3;transform:scale(1.03);pointer-events:none}
+.video-placeholder:after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#06101b65,#081423ab);pointer-events:none}
+.video-placeholder-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;padding:14px}
+.video-symbol{width:55px;height:55px;display:grid;place-items:center;border:1px solid #9ec9ed55;background:#0f223ccc;color:#b2d7fc;border-radius:50%;margin-bottom:3px}
+.video-placeholder-content strong{font-size:clamp(13px,2vw,18px);line-height:1.3}
+.video-placeholder-content>span{font-size:12px;color:#becde1;max-width:340px}
+.dialog-summary{display:grid;grid-template-columns:1fr 1fr;gap:23px 32px}
+.dialog-summary>section:nth-child(-n+2){grid-column:1/-1}
+.dialog-summary h3{font-size:18px;letter-spacing:-.25px;margin-bottom:8px}
+.dialog-summary p,.dialog-features{color:var(--muted);font-size:14px;line-height:1.75}
+.dialog-features{display:grid;gap:8px;list-style:none;padding:0;margin:0}
+.dialog-features li{display:flex;align-items:flex-start;gap:9px}
+.dialog-features svg{flex-shrink:0;color:var(--accent);margin-top:4px}
+.dialog-tags{gap:7px;margin:0}
+.dialog-tags span{font-size:12px;padding:5px 10px}
+.dialog-note{grid-column:1/-1;border-left:2px solid var(--accent);padding:9px 15px;background:var(--bg);border-radius:0 6px 6px 0}
+.dialog-actions{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:19px}
+@keyframes dialog-in{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes dialog-out{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(12px) scale(.975)}}
+@keyframes dialog-backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes dialog-backdrop-out{from{opacity:1}to{opacity:0}}
+@media(max-width:900px){
+  .project-window .project-track{--gap:12px}
+  .project-window .project-links{padding-right:62px}
+  .project-open span{right:9px;font-size:10px}
+}
+@media(max-width:650px){
+  .project-window .project-track{--gap:10px;--card-width:100%;--step:calc(100% + var(--gap));--start:3}
+  .project-window .project-card.featured,.project-window .project-card.featured:hover{transform:none}
+  .project-window .project-card:has(.project-open:active){transform:scale(.98)}
+  .project-window .project-links{padding-right:74px}
+  .project-open span{right:15px;font-size:11px}
+  .indicators{margin-top:4px}
+  .project-dialog{width:94vw;height:88vh;height:88dvh;border-radius:13px}
+  .dialog-header{padding:15px 16px}
+  .dialog-header h2{font-size:23px}
+  .dialog-content{padding:15px 16px 22px}
+  .dialog-video-section{margin-bottom:20px}
+  .video-symbol{width:42px;height:42px;margin-bottom:0}
+  .video-symbol svg{width:25px;height:25px}
+  .video-placeholder-content{gap:4px}
+  .video-placeholder-content>span{font-size:10px}
+  .dialog-summary{grid-template-columns:1fr;gap:20px}
+  .dialog-summary h3{font-size:16px}
+  .dialog-summary p,.dialog-features{font-size:13px}
+  .dialog-actions .button{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  .project-window .project-track.moving,.project-window .project-card,.project-open span{transition:none!important}
+  .project-dialog[open],.project-dialog.closing,.project-dialog::backdrop{animation:none!important}
+}
+/* Do not let browser focus/resize horizontally scroll the clipped carousel. */
+.project-window{overflow:clip}
